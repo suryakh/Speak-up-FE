@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { Message } from "@/lib/mock/messages";
 import MarkdownRenderer from "./MarkdownRenderer";
 import { Bot, Check, Copy, RefreshCw, User } from "lucide-react";
+import { Message, MessageRole } from "@/dto/chat.dto";
 
 type MessageBubbleProps = {
   message: Message;
@@ -23,7 +23,7 @@ export default function MessageBubble({
   onRegenerate,
 }: MessageBubbleProps) {
   const [copied, setCopied] = useState(false);
-  const isUser = message.role === "USER";
+  const isUser = message.role === MessageRole.user;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(message.content);

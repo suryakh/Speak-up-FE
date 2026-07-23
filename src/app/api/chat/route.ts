@@ -6,7 +6,6 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const user = await getCurrentUser();
-    console.log(user,"===user")
 
     if (!user) {
         return Response.json(

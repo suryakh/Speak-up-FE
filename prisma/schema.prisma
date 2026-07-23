@@ -41,6 +41,6 @@ model Message {
 }
 
 enum MessageRole {
-  USER
-  ASSISTANT
+  user
+  assistant
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Message } from "@/lib/mock/messages";
+import { MessageRole, type Message } from "@/dto/chat.dto";
 import MessageBubble from "./MessageBubble";
 import TypingIndicator from "./TypingIndicator";
 import { MessageSkeleton } from "@/components/common/Skeleton";
@@ -77,7 +77,7 @@ console.log(messages,"===mes")
               key={message.id}
               message={message}
               onRegenerate={
-                message.role === "ASSISTANT"
+                message.role === MessageRole.assistant
                   ? () => onRegenerate(message.id)
                   : undefined
               }

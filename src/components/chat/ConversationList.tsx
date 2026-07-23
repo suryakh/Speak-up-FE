@@ -1,6 +1,6 @@
 "use client";
 
-import type { Conversation } from "@/lib/mock/conversations";
+import type { Conversation } from "@/dto/conversation.dto";
 import { MessageSquare } from "lucide-react";
 
 type ConversationListProps = {
