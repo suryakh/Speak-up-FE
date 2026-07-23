@@ -4,11 +4,6 @@ import { SendMessageRequest } from "@/dto/chat.dto";
 import { generateResponse } from "./ai.service";
 import { MessageRole } from "@prisma/client";
 
-const roleMapper = {
-    User: "user",
-
-}
-
 export async function sendMessage(
     userId: string,
     request: SendMessageRequest

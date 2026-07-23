@@ -1,4 +1,4 @@
-import { Message, MessageRole } from "./chat.dto";
+import { Message } from "./chat.dto";
 
 export interface Conversation {
   id: string;

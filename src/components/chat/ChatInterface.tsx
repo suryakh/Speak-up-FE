@@ -59,10 +59,39 @@ export default function ChatInterface() {
     }
   }, [loadMessages]);
 
-
+  // Load initial conversations on mount. Deferred so setState is not
+  // called synchronously inside the effect body (react-hooks/set-state-in-effect).
   useEffect(() => {
-    loadConversations();
-  }, [loadConversations]);
+    let cancelled = false;
+
+    async function init() {
+      try {
+        const data = await getConversations();
+        if (cancelled) return;
+
+        setConversations(data);
+
+        if (data.length > 0) {
+          const conversation = await getMessagesByConversationId(data[0].id);
+          if (cancelled) return;
+
+          setMessagesByConversation((prev) => ({
+            ...prev,
+            [data[0].id]: conversation.messages,
+          }));
+          setActiveConversationId(data[0].id);
+        }
+      } catch (error) {
+        console.error("Failed to load conversations", error);
+      }
+    }
+
+    void init();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSelectConversation = useCallback(
     async (id: string) => {
@@ -72,13 +101,11 @@ export default function ChatInterface() {
     [loadMessages]
   );
 
-  const handleNewChat = useCallback(async () => {
-
-    // setConversations((prev) => [newConversation, ...prev]);
+  const handleNewChat = () => {
     setActiveConversationId("");
     setMessagesByConversation((prev) => ({ ...prev, "": [] }));
     setSidebarOpen(false);
-  }, []);
+  };
 
   const handleSendMessage = useCallback(
     async (content: string) => {
@@ -107,13 +134,6 @@ export default function ChatInterface() {
           message: content,
         });
 
-        const assistantMessage: Message = {
-          id: `msg-${Date.now()}`,
-          role: MessageRole.assistant,
-          content: response.assistantMessage,
-          createdAt: new Date().toISOString(),
-        };
-
         if (
           response.conversationId !== activeConversationId &&
           activeConversationId.startsWith("conv-new")
@@ -126,12 +146,12 @@ export default function ChatInterface() {
           setActiveConversationId(response.conversationId);
         }
         await loadMessages(response.conversationId);
-        await loadConversations()
+        await loadConversations();
       } finally {
         setIsTyping(false);
       }
     },
-    [activeConversationId],
+    [activeConversationId, loadConversations, loadMessages],
   );
 
   const handleRegenerate = useCallback(
