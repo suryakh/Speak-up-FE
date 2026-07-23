@@ -6,12 +6,12 @@ import {
   getMessagesByConversationId,
 } from "@/lib/api/chat";
 import { getConversations } from "@/lib/api/conversations"
-import type { Conversation } from "@/lib/mock/conversations";
-import type { Message } from "@/lib/mock/messages";
+import type { Conversation } from "@/dto/conversation.dto";
 import ChatSidebar from "./ChatSidebar";
 import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
+import { Message ,MessageRole} from "@/dto/chat.dto";
 
 export default function ChatInterface() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -34,8 +34,7 @@ export default function ChatInterface() {
   const loadMessages = useCallback(async (conversationId: string) => {
     try {
       const conversation = await getMessagesByConversationId(conversationId);
-
-      setMessagesByConversation((prev) => ({
+      setMessagesByConversation((prev) => ({  
         ...prev,
         [conversationId]: conversation.messages,
       }));
@@ -74,14 +73,6 @@ export default function ChatInterface() {
   );
 
   const handleNewChat = useCallback(async () => {
-    const newId = `conv-new-${Date.now()}`;
-    const newConversation: Conversation = {
-      id: newId,
-      title: "New conversation",
-      updatedAt: new Date().toISOString(),
-      preview: "",
-    };
-    // TODO: Create conversation via POST /api/conversations
 
     // setConversations((prev) => [newConversation, ...prev]);
     setActiveConversationId("");
@@ -93,10 +84,9 @@ export default function ChatInterface() {
     async (content: string) => {
       const userMessage: Message = {
         id: `msg-${Date.now()}`,
-        role: "USER",
+        role: MessageRole.user,
         content,
         createdAt: new Date().toISOString()
-        // timestamp: new Date().toISOString(),
       };
 
       setMessagesByConversation((prev) => ({
@@ -119,7 +109,7 @@ export default function ChatInterface() {
 
         const assistantMessage: Message = {
           id: `msg-${Date.now()}`,
-          role: "assistant",
+          role: MessageRole.assistant,
           content: response.assistantMessage,
           createdAt: new Date().toISOString(),
         };
@@ -137,13 +127,6 @@ export default function ChatInterface() {
         }
         await loadMessages(response.conversationId);
         await loadConversations()
-        setMessagesByConversation((prev) => ({
-          ...prev,
-          [response.conversationId]: [
-            ...(prev[response.conversationId] ?? []),
-            assistantMessage,
-          ],
-        }));
       } finally {
         setIsTyping(false);
       }
@@ -169,7 +152,7 @@ export default function ChatInterface() {
           ...updated[idx],
           content:
             "Here's a regenerated response with a fresh perspective. Connect the API to get real AI-generated content based on your conversation context.",
-          timestamp: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
         };
         return { ...prev, [activeConversationId]: updated };
       });

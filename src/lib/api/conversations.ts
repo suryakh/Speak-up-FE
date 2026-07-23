@@ -1,5 +1,4 @@
-import { Conversation } from "../mock/conversations";
-import { Message } from "../mock/messages";
+import { Conversation } from "@/dto/conversation.dto";
 
 export interface SendMessageRequest {
   conversationId?: string;

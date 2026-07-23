@@ -1,4 +1,4 @@
-import { Message } from "../mock/messages";
+import { Conversation } from "@/dto/conversation.dto";
 
 export interface SendMessageRequest {
   conversationId?: string;
@@ -32,7 +32,7 @@ export async function sendMessage(
   return response.json();
 }
 
-export async function getMessagesByConversationId(id:string):Promise< Message[]> {
+export async function getMessagesByConversationId(id:string):Promise<Conversation> {
   const response = await fetch(`/api/conversations/${id}`,{
     method:"GET",
     headers: {
@@ -43,7 +43,6 @@ export async function getMessagesByConversationId(id:string):Promise< Message[]>
   if(!response.ok){
     throw new Error("Failed to retrieve messages");
   }
-  console.log(response,"====???")
   return response.json();
 
 }

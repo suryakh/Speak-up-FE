@@ -31,7 +31,7 @@ export async function sendMessage(
 
     await createMessage(
         conversation.id,
-        MessageRole.USER,
+        MessageRole.user,
         message
     );
 
@@ -46,7 +46,7 @@ export async function sendMessage(
 
     await createMessage(
         conversation.id,
-        MessageRole.ASSISTANT,
+        MessageRole.assistant,
         assistantResponse.content
     );
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Logo from "@/components/common/Logo";
-import type { Conversation } from "@/lib/mock/conversations";
+import type { Conversation } from "@/dto/conversation.dto";
 import ConversationList from "./ConversationList";
 import {
   ChevronLeft,

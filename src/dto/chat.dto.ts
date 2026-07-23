@@ -7,4 +7,15 @@ export interface SendMessageResponse {
   conversationId: string;
 }
 
-export type MessageRole = "USER" | "ASSISTANT";
+export enum MessageRole {
+user = "user",
+assistant = "assistant"
+}
+
+export interface Message {
+  id: string;
+  conversationId?: string;
+  role: MessageRole;
+  content: string;
+  createdAt: string;
+};
