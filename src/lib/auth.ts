@@ -11,11 +11,14 @@ export async function getSession() {
 /**
  * Returns the authenticated user or redirects to login.
  */
-export async function requireUser() {
+export async function requireUser(returnTo?: string) {
   const session = await auth0.getSession();
 
   if (!session) {
-    redirect("/auth/login");
+    const loginUrl = returnTo
+      ? `/auth/login?returnTo=${encodeURIComponent(returnTo)}`
+      : "/auth/login";
+    redirect(loginUrl);
   }
 
   return session.user;

@@ -3,6 +3,7 @@
 import Logo from "@/components/common/Logo";
 import type { Conversation } from "@/dto/conversation.dto";
 import ConversationList from "./ConversationList";
+import Link from "next/link";
 import {
   ChevronLeft,
   PanelLeftClose,
@@ -99,7 +100,8 @@ export default function ChatSidebar({
             <Settings size={18} aria-hidden />
             {!collapsed && "Settings"}
           </button>
-          <button
+          <Link
+            href="/profile"
             className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-foreground ${
               collapsed ? "justify-center px-2" : "flex-1"
             }`}
@@ -107,7 +109,7 @@ export default function ChatSidebar({
           >
             <User size={18} aria-hidden />
             {!collapsed && "Profile"}
-          </button>
+          </Link>
         </div>
       </div>
     </aside>
