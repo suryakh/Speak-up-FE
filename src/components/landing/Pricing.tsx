@@ -1,4 +1,5 @@
 import Button from "@/components/common/Button";
+import { auth0 } from "@/lib/auth0";
 import { Check } from "lucide-react";
 
 const plans = [
@@ -48,7 +49,10 @@ const plans = [
   },
 ];
 
-export default function Pricing() {
+export default async function Pricing() {
+  const session = await auth0.getSession();
+  const startHref = session ? "/chat" : "/auth/login?returnTo=/chat";
+
   return (
     <section id="pricing" className="border-t border-border bg-surface/30 py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-6">
@@ -103,7 +107,7 @@ export default function Pricing() {
                 <Button
                   variant={plan.highlighted ? "primary" : "secondary"}
                   size="md"
-                  href="/chat"
+                  href={startHref}
                   className="w-full"
                 >
                   {plan.cta}

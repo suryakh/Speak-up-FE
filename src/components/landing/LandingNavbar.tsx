@@ -6,8 +6,8 @@ import { auth0 } from "@/lib/auth0";
 const navLinks = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how-it-works" },
-  { label: "Testimonials", href: "#testimonials" },
-  { label: "Pricing", href: "#pricing" },
+  // { label: "Testimonials", href: "#testimonials" },
+  // { label: "Pricing", href: "#pricing" },
 ];
 
 export default async function LandingNavbar() {
@@ -35,17 +35,14 @@ export default async function LandingNavbar() {
 
         <div className="flex items-center gap-3">
           {session ? (
-            <Button variant="ghost" size="sm" href="/auth/logout" className="hidden sm:inline-flex">
+            <Button variant="primary" size="sm" href="/auth/logout" className="hidden sm:inline-flex">
               Sign out
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" href="/auth/login" className="hidden sm:inline-flex">
+            <Button variant="primary" size="sm" href="/auth/login" className="hidden sm:inline-flex">
               Sign in
             </Button>
           )}
-          <Button variant="primary" size="sm" href="/chat">
-            Start Chatting
-          </Button>
         </div>
       </nav>
     </header>
