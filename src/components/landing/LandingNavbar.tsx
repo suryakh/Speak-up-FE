@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/common/Logo";
 import Button from "@/components/common/Button";
+import UserMenu from "@/components/landing/UserMenu";
 import { auth0 } from "@/lib/auth0";
 
 const navLinks = [
@@ -12,6 +13,7 @@ const navLinks = [
 
 export default async function LandingNavbar() {
   const session = await auth0.getSession();
+  const userName = session?.user?.name ?? session?.user?.email ?? "Account";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -35,11 +37,9 @@ export default async function LandingNavbar() {
 
         <div className="flex items-center gap-3">
           {session ? (
-            <Button variant="primary" size="sm" href="/auth/logout" className="hidden sm:inline-flex">
-              Sign out
-            </Button>
+            <UserMenu name={userName} />
           ) : (
-            <Button variant="primary" size="sm" href="/auth/login" className="hidden sm:inline-flex">
+            <Button variant="primary" size="sm" href="/auth/login">
               Sign in
             </Button>
           )}

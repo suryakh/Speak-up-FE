@@ -1,31 +1,31 @@
 import Button from "@/components/common/Button";
-import { auth0 } from "@/lib/auth0";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { getCurrentUser } from "@/lib/user";
+import { Sparkles } from "lucide-react";
 
 export default async function Hero() {
-  const session = await auth0.getSession();
-  const startHref = session ? "/chat" : "/auth/login?returnTo=/chat";
+  // Sync Auth0 session → DB user/role as soon as a signed-in user hits home.
+  const user = await getCurrentUser();
 
   return (
     <section className="hero-glow relative overflow-hidden pt-32 pb-24 md:pt-44 md:pb-32">
       <div className="grid-pattern pointer-events-none absolute inset-0 opacity-40" aria-hidden />
 
       <div className="relative mx-auto max-w-6xl px-6 text-center">
-        {session?.user && (
+        {user && (
           <p
             className="animate-fade-in-up mb-6 text-lg text-violet-300 md:text-xl"
             style={{ animationDelay: "0ms" }}
           >
             Welcome back,{" "}
             <span className="font-semibold text-foreground">
-              {session.user.name}
+              {user.name}
             </span>
           </p>
         )}
 
         <div
           className="animate-fade-in-up mb-8 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-1.5 text-sm text-violet-300"
-          style={{ animationDelay: session?.user ? "50ms" : "0ms" }}
+          style={{ animationDelay: user ? "50ms" : "0ms" }}
         >
           <Sparkles size={14} aria-hidden />
           AI-powered interactive learning
@@ -51,10 +51,6 @@ export default async function Hero() {
           className="animate-fade-in-up mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
           style={{ animationDelay: "300ms" }}
         >
-          <Button variant="primary" size="lg" href={startHref}>
-            Start Chatting
-            <ArrowRight size={18} aria-hidden />
-          </Button>
           <Button variant="secondary" size="lg" href="#how-it-works">
             Learn More
           </Button>
