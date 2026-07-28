@@ -3,7 +3,9 @@ import { prisma } from "@/lib/prisma";
 export async function getConversationsByUserId(userId: string) {
   return prisma.conversation.findMany({
     where: {
-      userId,
+      userCourse: {
+        userId,
+      },
     },
     orderBy: {
       updatedAt: "desc",
@@ -12,18 +14,31 @@ export async function getConversationsByUserId(userId: string) {
       id: true,
       title: true,
       updatedAt: true,
+      userCourseId: true,
+      userCourse: {
+        select: {
+          course: {
+            select: {
+              id: true,
+              title: true,
+            },
+          },
+        },
+      },
     },
   });
 }
 
 export async function getConversationById(
   conversationId: string,
-  userId: string
+  userId: string,
 ) {
   return prisma.conversation.findFirst({
     where: {
       id: conversationId,
-      userId,
+      userCourse: {
+        userId,
+      },
     },
     include: {
       messages: {
@@ -31,16 +46,41 @@ export async function getConversationById(
           createdAt: "asc",
         },
       },
+      userCourse: {
+        select: {
+          id: true,
+          courseId: true,
+          course: {
+            select: {
+              id: true,
+              title: true,
+            },
+          },
+        },
+      },
     },
   });
 }
 
-export async function createConversation(userId: string,message:string) {
+export async function createConversationForUserCourse(
+  userCourseId: string,
+  title: string,
+) {
   return prisma.conversation.create({
     data: {
-      userId,
-      title: message.substring(0,30),
-      courseId: "cms3bwh240000v88o4eqp7xd9"
-    }
+      userCourseId,
+      title: title.substring(0, 80),
+    },
+  });
+}
+
+export async function findConversationByUserCourseId(userCourseId: string) {
+  return prisma.conversation.findUnique({
+    where: {
+      userCourseId,
+    },
+    select: {
+      id: true,
+    },
   });
 }

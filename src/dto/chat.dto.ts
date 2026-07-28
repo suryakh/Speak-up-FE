@@ -1,15 +1,16 @@
 export interface SendMessageRequest {
   message: string;
-  conversationId?: string;
+  conversationId: string;
 }
 
 export interface SendMessageResponse {
   conversationId: string;
+  assistantMessage?: string;
 }
 
 export enum MessageRole {
-user = "user",
-assistant = "assistant"
+  user = "user",
+  assistant = "assistant",
 }
 
 export interface Message {
@@ -18,4 +19,4 @@ export interface Message {
   role: MessageRole;
   content: string;
   createdAt: string;
-};
+}

@@ -1,92 +1,57 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  sendMessage,
-  getMessagesByConversationId,
-} from "@/lib/api/chat";
-import { getConversations } from "@/lib/api/conversations"
+import { useRouter } from "next/navigation";
+import { sendMessage } from "@/lib/api/chat";
+import { getConversations } from "@/lib/api/conversations";
 import type { Conversation } from "@/dto/conversation.dto";
 import ChatSidebar from "./ChatSidebar";
 import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
-import { Message ,MessageRole} from "@/dto/chat.dto";
+import { Message, MessageRole } from "@/dto/chat.dto";
 
-export default function ChatInterface() {
+type ChatInterfaceProps = {
+  conversationId: string;
+  initialTitle: string;
+  initialMessages: Message[];
+};
+
+export default function ChatInterface({
+  conversationId,
+  initialTitle,
+  initialMessages,
+}: ChatInterfaceProps) {
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [conversations, setConversations] =
-    useState<Conversation[]>([]);
-  const [activeConversationId, setActiveConversationId] =
-    useState("");
-  const [messagesByConversation, setMessagesByConversation] =
-    useState<Record<string, Message[]>>({});
+  const [conversations, setConversations] = useState<Conversation[]>([
+    {
+      id: conversationId,
+      title: initialTitle,
+      updatedAt: new Date().toISOString(),
+    },
+  ]);
+  const [activeConversationId] = useState(conversationId);
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
 
-  const activeConversation = conversations.find(
-    (c) => c.id === activeConversationId,
-  );
-  const messages = messagesByConversation[activeConversationId] ?? [];
-
-
-  const loadMessages = useCallback(async (conversationId: string) => {
-    try {
-      const conversation = await getMessagesByConversationId(conversationId);
-      setMessagesByConversation((prev) => ({  
-        ...prev,
-        [conversationId]: conversation.messages,
-      }));
-
-      setActiveConversationId(conversationId);
-    } catch (error) {
-      console.error("Failed to load messages", error);
-    }
-  }, []);
-
-  const loadConversations = useCallback(async () => {
-    try {
-      const conversations = await getConversations();
-
-      setConversations(conversations);
-
-      if (conversations.length > 0) {
-        await loadMessages(conversations[0].id);
-      }
-    } catch (error) {
-      console.error("Failed to load conversations", error);
-    }
-  }, [loadMessages]);
-
-  // Load initial conversations on mount. Deferred so setState is not
-  // called synchronously inside the effect body (react-hooks/set-state-in-effect).
   useEffect(() => {
     let cancelled = false;
 
-    async function init() {
+    async function loadSidebar() {
       try {
         const data = await getConversations();
-        if (cancelled) return;
-
-        setConversations(data);
-
-        if (data.length > 0) {
-          const conversation = await getMessagesByConversationId(data[0].id);
-          if (cancelled) return;
-
-          setMessagesByConversation((prev) => ({
-            ...prev,
-            [data[0].id]: conversation.messages,
-          }));
-          setActiveConversationId(data[0].id);
+        if (!cancelled) {
+          setConversations(data);
         }
       } catch (error) {
         console.error("Failed to load conversations", error);
       }
     }
 
-    void init();
+    void loadSidebar();
 
     return () => {
       cancelled = true;
@@ -94,18 +59,14 @@ export default function ChatInterface() {
   }, []);
 
   const handleSelectConversation = useCallback(
-    async (id: string) => {
+    (id: string) => {
       setSidebarOpen(false);
-      await loadMessages(id);
+      if (id !== activeConversationId) {
+        router.push(`/chat/${id}`);
+      }
     },
-    [loadMessages]
+    [activeConversationId, router],
   );
-
-  const handleNewChat = () => {
-    setActiveConversationId("");
-    setMessagesByConversation((prev) => ({ ...prev, "": [] }));
-    setSidebarOpen(false);
-  };
 
   const handleSendMessage = useCallback(
     async (content: string) => {
@@ -113,75 +74,59 @@ export default function ChatInterface() {
         id: `msg-${Date.now()}`,
         role: MessageRole.user,
         content,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
 
-      setMessagesByConversation((prev) => ({
-        ...prev,
-        [activeConversationId]: [
-          ...(prev[activeConversationId] ?? []),
-          userMessage,
-        ],
-      }));
-
+      setMessages((prev) => [...prev, userMessage]);
       setIsTyping(true);
 
       try {
         const response = await sendMessage({
-          conversationId: activeConversationId.startsWith("conv-new")
-            ? undefined
-            : activeConversationId,
+          conversationId: activeConversationId,
           message: content,
         });
 
-        if (
-          response.conversationId !== activeConversationId &&
-          activeConversationId.startsWith("conv-new")
-        ) {
-          setMessagesByConversation((prev) => ({
-            ...prev,
-            [response.conversationId]: prev[activeConversationId] ?? [],
-          }));
+        const assistantMessage: Message = {
+          id: `msg-${Date.now() + 1}`,
+          role: MessageRole.assistant,
+          content: response.assistantMessage,
+          createdAt: new Date().toISOString(),
+        };
 
-          setActiveConversationId(response.conversationId);
-        }
-        await loadMessages(response.conversationId);
-        await loadConversations();
+        setMessages((prev) => [...prev, assistantMessage]);
+      } catch (error) {
+        console.error("Failed to send message", error);
       } finally {
         setIsTyping(false);
       }
     },
-    [activeConversationId, loadConversations, loadMessages],
-  );
-
-  const handleRegenerate = useCallback(
-    async (messageId: string) => {
-      setIsLoading(true);
-      setIsTyping(true);
-
-      // TODO: Replace with POST /api/chat { regenerate: true, messageId }
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
-      setMessagesByConversation((prev) => {
-        const msgs = prev[activeConversationId] ?? [];
-        const idx = msgs.findIndex((m) => m.id === messageId);
-        if (idx === -1) return prev;
-
-        const updated = [...msgs];
-        updated[idx] = {
-          ...updated[idx],
-          content:
-            "Here's a regenerated response with a fresh perspective. Connect the API to get real AI-generated content based on your conversation context.",
-          createdAt: new Date().toISOString(),
-        };
-        return { ...prev, [activeConversationId]: updated };
-      });
-
-      setIsTyping(false);
-      setIsLoading(false);
-    },
     [activeConversationId],
   );
+
+  const handleRegenerate = useCallback(async (messageId: string) => {
+    setIsLoading(true);
+    setIsTyping(true);
+
+    // TODO: Replace with POST /api/chat { regenerate: true, messageId }
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+
+    setMessages((prev) => {
+      const idx = prev.findIndex((m) => m.id === messageId);
+      if (idx === -1) return prev;
+
+      const updated = [...prev];
+      updated[idx] = {
+        ...updated[idx],
+        content:
+          "Here's a regenerated response with a fresh perspective. Connect the API to get real AI-generated content based on your conversation context.",
+        createdAt: new Date().toISOString(),
+      };
+      return updated;
+    });
+
+    setIsTyping(false);
+    setIsLoading(false);
+  }, []);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
@@ -191,7 +136,7 @@ export default function ChatInterface() {
         collapsed={sidebarCollapsed}
         mobileOpen={sidebarOpen}
         onSelectConversation={handleSelectConversation}
-        onNewChat={handleNewChat}
+        onNewChat={() => router.push("/")}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
         onCloseMobile={() => setSidebarOpen(false)}
       />
@@ -206,7 +151,7 @@ export default function ChatInterface() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <ChatHeader
-          title={activeConversation?.title ?? "New conversation"}
+          title={initialTitle}
           onToggleSidebar={() => setSidebarOpen(true)}
           onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
           sidebarCollapsed={sidebarCollapsed}

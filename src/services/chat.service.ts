@@ -1,52 +1,45 @@
-import { createMessage,getMessagesByConversationId } from "@/repositories/message.repository";
-import { createConversation, getConversationById } from "@/repositories/conversation.repository";
+import { createMessage, getMessagesByConversationId } from "@/repositories/message.repository";
+import { getConversationById } from "@/repositories/conversation.repository";
 import { SendMessageRequest } from "@/dto/chat.dto";
 import { generateResponse } from "./ai.service";
 import { MessageRole } from "@prisma/client";
 
 export async function sendMessage(
-    userId: string,
-    request: SendMessageRequest
+  userId: string,
+  request: SendMessageRequest,
 ) {
-    let conversation;
-    const conversationId = request.conversationId
-    const message = request.message;
-    if (!conversationId) {
-        conversation = await createConversation(userId,request.message);
-    } else {
-        conversation = await getConversationById(
-            conversationId,
-            userId
-        );
-        if(!conversation){
-            throw new Error("No conversationId found");
-        }
+  const conversationId = request.conversationId;
+  const message = request.message;
 
-    }
+  if (!conversationId) {
+    throw new Error("conversationId is required");
+  }
 
-    await createMessage(
-        conversation.id,
-        MessageRole.user,
-        message
-    );
+  const conversation = await getConversationById(conversationId, userId);
 
-    const allMessages = await getMessagesByConversationId(conversation.id)
+  if (!conversation) {
+    throw new Error("No conversationId found");
+  }
 
-    const aiMessages = allMessages.map(({ role, content }) => ({
-        role: role.toLowerCase() as "user" | "assistant",
-        content,
-    }));
+  await createMessage(conversation.id, MessageRole.user, message);
 
-    const assistantResponse = await generateResponse(aiMessages)
+  const allMessages = await getMessagesByConversationId(conversation.id);
 
-    await createMessage(
-        conversation.id,
-        MessageRole.assistant,
-        assistantResponse.content
-    );
+  const aiMessages = allMessages.map(({ role, content }) => ({
+    role: role.toLowerCase() as "user" | "assistant",
+    content,
+  }));
 
-    return {
-        conversationId: conversation.id,
-        assistantMessage: assistantResponse.content
-    };
+  const assistantResponse = await generateResponse(aiMessages);
+
+  await createMessage(
+    conversation.id,
+    MessageRole.assistant,
+    assistantResponse.content,
+  );
+
+  return {
+    conversationId: conversation.id,
+    assistantMessage: assistantResponse.content,
+  };
 }

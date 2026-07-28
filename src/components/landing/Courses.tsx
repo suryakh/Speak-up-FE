@@ -32,7 +32,7 @@ export default async function Courses() {
           {courses.map((course) => (
             <Link
               key={course.id}
-              href="/chat"
+              href={`/courses/${course.id}/start`}
               className="group flex items-center gap-4 rounded-2xl border border-border bg-surface/50 p-4 transition-all duration-200 hover:border-violet-500/30 hover:bg-surface hover:shadow-lg hover:shadow-violet-500/5"
             >
               <span
