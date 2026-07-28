@@ -64,7 +64,7 @@ export default function ChatSidebar({
       </div>
 
       <div className="p-3">
-        <button
+        {/* <button
           onClick={onNewChat}
           className={`flex w-full items-center gap-2 rounded-xl border border-border bg-surface-elevated px-3 py-2.5 text-sm font-medium transition-colors hover:border-violet-500/30 hover:bg-violet-500/10 ${
             collapsed ? "justify-center px-2" : ""
@@ -73,23 +73,33 @@ export default function ChatSidebar({
         >
           <Plus size={18} aria-hidden />
           {!collapsed && "New Chat"}
-        </button>
+        </button> */}
+        <Link
+            href="/profile"
+            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-foreground ${
+              collapsed ? "justify-center px-2" : "flex-1"
+            }`}
+            aria-label="Profile"
+          >
+            <User size={18} aria-hidden />
+            {!collapsed && "Profile"}
+          </Link>
       </div>
 
       {!collapsed && (
         <div className="flex-1 overflow-hidden">
-          <p className="px-4 pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {/* <p className="px-4 pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Recent
-          </p>
-          <ConversationList
+          </p> */}
+          {/* <ConversationList
             conversations={conversations}
             activeConversationId={activeConversationId}
             onSelect={onSelectConversation}
-          />
+          /> */}
         </div>
       )}
 
-      <div className="mt-auto border-t border-border p-3">
+      {/* <div className="mt-auto border-t border-border p-3">
         <div className={`flex ${collapsed ? "flex-col gap-1" : "gap-1"}`}>
           <button
             className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-foreground ${
@@ -111,7 +121,7 @@ export default function ChatSidebar({
             {!collapsed && "Profile"}
           </Link>
         </div>
-      </div>
+      </div> */}
     </aside>
   );
 }

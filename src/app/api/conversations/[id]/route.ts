@@ -2,29 +2,30 @@ import { getCurrentUser } from "@/lib/user";
 import { getConversationByConId } from "@/services/conversations.service";
 
 export async function GET(
-    request: Request,
-    context: { params: Promise<{ id: string }> }
+  _request: Request,
+  context: { params: Promise<{ id: string }> },
 ) {
-    try {
+  try {
+    const { id } = await context.params;
+    const user = await getCurrentUser();
 
-        const { id } = await context.params;
-        const user = await getCurrentUser()
-
-        if (!user) {
-            return Response.json(
-                { message: "Unauthorized" },
-                { status: 401 }
-            );
-        }
-        const conversation = await getConversationByConId(id, user.id)
-        return Response.json(conversation)
+    if (!user) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 });
     }
-    catch (error) {
-        console.error(error);
 
-        return Response.json(
-            { message: "Internal Server Error" },
-            { status: 500 }
-        );
+    const conversation = await getConversationByConId(id, user.id);
+
+    if (!conversation) {
+      return Response.json({ message: "Not found" }, { status: 404 });
     }
+
+    return Response.json(conversation);
+  } catch (error) {
+    console.error(error);
+
+    return Response.json(
+      { message: "Internal Server Error" },
+      { status: 500 },
+    );
+  }
 }

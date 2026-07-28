@@ -1,5 +1,6 @@
 import Features from "@/components/landing/Features";
 import Footer from "@/components/landing/Footer";
+import Courses from "@/components/landing/Courses";
 import Hero from "@/components/landing/Hero";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingNavbar from "@/components/landing/LandingNavbar";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <LandingNavbar />
       <main>
         <Hero />
+        <Courses />
         <Features />
         <HowItWorks />
         {/* <Testimonials /> */}

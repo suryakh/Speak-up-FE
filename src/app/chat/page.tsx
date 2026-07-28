@@ -1,8 +1,6 @@
-import ChatInterface from "@/components/chat/ChatInterface";
-import { requireUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default async function ChatPage() {
-  await requireUser("/chat");
-
-  return <ChatInterface />;
+/** Chat requires a conversation id — send users back home to pick a course. */
+export default function ChatIndexPage() {
+  redirect("/");
 }
