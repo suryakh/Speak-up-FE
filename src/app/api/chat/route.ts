@@ -13,6 +13,9 @@ export async function POST(request: Request) {
     const response = await sendMessage(user.id, {
       message: body.message,
       conversationId: body.conversationId,
+      graph:body.graph,
+      userMessage: body.userMessage,
+      course_id:body.course_id
     });
 
     return Response.json(response);

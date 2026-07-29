@@ -59,7 +59,6 @@ export default function MessageList({
       </div>
     );
   }
-console.log(messages,"===mes")
   return (
     <div
       ref={containerRef}

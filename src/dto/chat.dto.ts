@@ -1,6 +1,9 @@
 export interface SendMessageRequest {
   message: string;
   conversationId: string;
+  graph:string;
+  userMessage:string
+  course_id: string
 }
 
 export interface SendMessageResponse {
