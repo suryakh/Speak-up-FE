@@ -94,7 +94,6 @@ export default function CourseManagement() {
     };
     const res = await generateGraph(requestedBody);
     setGenerateLoading(false);
-    console.log(res, "==res");
   };
 
   return (
